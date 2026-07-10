@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Resume Builder</title>
+  <style>
+    body { font-family: 'Segoe UI', sans-serif; background: #f0f2f5; padding: 2rem; }
+    .container { max-width: 900px; margin: auto; background: white; padding: 2rem; border-radius: 20px; box-shadow: 0 10px 40px rgba(0,0,0,0.08); }
+    h2 { border-left: 5px solid #3498db; padding-left: 1rem; }
+    .form-group { margin-bottom: 1.2rem; }
+    label { font-weight: 600; display: block; margin-bottom: 0.3rem; }
+    input, textarea, select { width: 100%; padding: 0.7rem; border: 1px solid #ddd; border-radius: 8px; box-sizing: border-box; }
+    .inline-group { background: #f8f9fa; padding: 1rem; border-radius: 10px; margin-bottom: 1.5rem; }
+    .btn { background: #2c3e50; color: white; padding: 0.8rem 2rem; border: none; border-radius: 30px; font-weight: 600; cursor: pointer; }
+    .btn:hover { background: #1a252f; }
+    hr { margin: 2rem 0; }
+    .row { display: flex; gap: 20px; flex-wrap: wrap; }
+    .col { flex: 1; min-width: 200px; }
+    .errorlist { color: #d9534f; list-style: none; padding-left: 0; margin: 0.3rem 0; }
+    .errorlist li { font-size: 0.9rem; }
+    .formset-errors { color: #d9534f; margin-bottom: 1rem; }
+  </style>
+</head>
+<body>
+<div class="container">
+  <h2> 🛠 Build Your Professional Resume</h2>
+  <form method="POST" enctype="multipart/form-data">
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+
+    <div class="row">
+      <div class="col">{{ form.name.label_tag }}{{ form.name }}{{ form.name.errors }}</div>
+      <div class="col">{{ form.job_role.label_tag }}{{ form.job_role }}{{ form.job_role.errors }}</div>
+    </div>
+    <div class="row">
+      <div class="col">{{ form.email.label_tag }}{{ form.email }}{{ form.email.errors }}</div>
+      <div class="col">{{ form.phone.label_tag }}{{ form.phone }}{{ form.phone.errors }}</div>
+    </div>
+    <div class="row">
+      <div class="col">{{ form.linkedin.label_tag }}{{ form.linkedin }}{{ form.linkedin.errors }}</div>
+      <div class="col">{{ form.github.label_tag }}{{ form.github }}{{ form.github.errors }}</div>
+    </div>
+    <div class="form-group">
+      {{ form.summary.label_tag }}{{ form.summary }}{{ form.summary.errors }}
+    </div>
+    <div class="row">
+      <div class="col">{{ form.template.label_tag }}{{ form.template }}{{ form.template.errors }}</div>
+      <div class="col">{{ form.color.label_tag }}{{ form.color }}{{ form.color.errors }}</div>
+    </div>
+    <div class="row">
+      <div class="col">{{ form.profile_image.label_tag }}{{ form.profile_image }}{{ form.profile_image.errors }}</div>
+      <div class="col">{{ form.signature.label_tag }}{{ form.signature }}{{ form.signature.errors }}</div>
+    </div>
+
+    <hr>
+
+    <h3>Skills</h3>
+    {{ skill_formset.management_form }}
+    {{ skill_formset.non_form_errors }}
+    {% for form in skill_formset %}
+      <div class="inline-group">
+        {{ form.id }}
+        {{ form.name }}{{ form.name.errors }}
+        {% if form.instance.pk %}
+          <label>Delete: {{ form.DELETE }}</label>
+        {% endif %}
+      </div>
+    {% endfor %}
+
+    <h3>Experience</h3>
+    {{ exp_formset.management_form }}
+    {{ exp_formset.non_form_errors }}
+    {% for form in exp_formset %}
+      <div class="inline-group">
+        {{ form.id }}
+        {{ form.company }}{{ form.company.errors }} {{ form.role }}{{ form.role.errors }} {{ form.duration }}{{ form.duration.errors }}
+        {{ form.description }}{{ form.description.errors }}
+        {% if form.instance.pk %}
+          <label>Delete: {{ form.DELETE }}</label>
+        {% endif %}
+      </div>
+    {% endfor %}
+
+    <h3>Education</h3>
+    {{ edu_formset.management_form }}
+    {{ edu_formset.non_form_errors }}
+    {% for form in edu_formset %}
+      <div class="inline-group">
+        {{ form.id }}
+        {{ form.degree }}{{ form.degree.errors }} {{ form.college }}{{ form.college.errors }} {{ form.year }}{{ form.year.errors }}
+        {% if form.instance.pk %}
+          <label>Delete: {{ form.DELETE }}</label>
+        {% endif %}
+      </div>
+    {% endfor %}
+
+    <h3>Projects</h3>
+    {{ proj_formset.management_form }}
+    {{ proj_formset.non_form_errors }}
+    {% for form in proj_formset %}
+      <div class="inline-group">
+        {{ form.id }}
+        {{ form.name }}{{ form.name.errors }} {{ form.description }}{{ form.description.errors }} {{ form.tech }}{{ form.tech.errors }}
+        {% if form.instance.pk %}
+          <label>Delete: {{ form.DELETE }}</label>
+        {% endif %}
+      </div>
+    {% endfor %}
+
+    <h3>Achievements</h3>
+    {{ ach_formset.management_form }}
+    {{ ach_formset.non_form_errors }}
+    {% for form in ach_formset %}
+      <div class="inline-group">
+        {{ form.id }}
+        {{ form.text }}{{ form.text.errors }}
+        {% if form.instance.pk %}
+          <label>Delete: {{ form.DELETE }}</label>
+        {% endif %}
+      </div>
+    {% endfor %}
+
+    <h3>Certifications</h3>
+    {{ cert_formset.management_form }}
+    {{ cert_formset.non_form_errors }}
+    {% for form in cert_formset %}
+      <div class="inline-group">
+        {{ form.id }}
+        {{ form.name }}{{ form.name.errors }}
+        {% if form.instance.pk %}
+          <label>Delete: {{ form.DELETE }}</label>
+        {% endif %}
+      </div>
+    {% endfor %}
+
+    <button type="submit" class="btn">Preview Resume</button>
+  </form>
+</div>
+</body>
+</html>

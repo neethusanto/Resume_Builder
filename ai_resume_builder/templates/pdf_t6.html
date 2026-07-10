@@ -1,0 +1,123 @@
+{% load resume_filters %}
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>{{ resume.name }}</title>
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body { font-family: 'Segoe UI', Arial, sans-serif; background:white; padding:20px; }
+    .resume {
+      max-width:1000px;
+      margin:auto;
+      display:grid;
+      grid-template-columns: 30% 70%;
+      border:1px solid #ccc;
+      min-height:100vh;
+    }
+    .sidebar {
+      background: #1e2b3c;
+      color: #e8edf2;
+      padding:2rem 1.5rem;
+    }
+    .sidebar .name { font-size:2.2rem; font-weight:700; color:white; margin-bottom:0.2rem; }
+    .sidebar .role { font-size:1.1rem; color:#b0c4de; margin-bottom:1.5rem; }
+    .sidebar .divider { height:2px; background: {{ resume.color }}; width:50px; margin:1.2rem 0; }
+    .sidebar h3 {
+      font-size:1rem; text-transform:uppercase; letter-spacing:2px; color:{{ resume.color }};
+      margin:1.2rem 0 0.6rem 0; border-bottom:1px solid rgba(255,255,255,0.1); padding-bottom:0.4rem;
+    }
+    .sidebar ul { list-style:none; padding:0; }
+    .sidebar ul li { margin:0.4rem 0; font-size:0.9rem; }
+    .sidebar .contact-item { margin:0.5rem 0; font-size:0.9rem; }
+    .main {
+      padding:2rem 2.5rem;
+      background:white;
+    }
+    .main .section { margin-bottom:1.8rem; }
+    .main h2 {
+      font-size:1.2rem; text-transform:uppercase; letter-spacing:2px; color:{{ resume.color }};
+      border-bottom:2px solid {{ resume.color }}; padding-bottom:0.3rem; margin-bottom:1rem;
+    }
+    .main .summary { font-size:0.95rem; line-height:1.6; color:#2d3748; }
+    .entry { margin-bottom:1.2rem; }
+    .entry-header { display:flex; justify-content:space-between; align-items:baseline; }
+    .entry-title { font-weight:700; font-size:1.05rem; }
+    .entry-subtitle { font-weight:600; color:{{ resume.color }}; font-size:0.95rem; }
+    .entry-date { font-size:0.85rem; color:#718096; }
+    .entry-desc { margin-top:0.3rem; padding-left:1.5rem; font-size:0.92rem; line-height:1.6; }
+    .entry-desc li { margin-bottom:0.2rem; }
+    .edu-item { margin-bottom:0.8rem; }
+    .edu-item .degree { font-weight:700; font-size:1rem; }
+    .edu-item .school { font-weight:500; color:#4a5568; }
+    .edu-item .edu-date { float:right; font-size:0.85rem; color:#718096; }
+    @media print { .resume { border: none; } }
+  </style>
+</head>
+<body>
+<div class="resume">
+  <div class="sidebar">
+    <div class="name">{{ resume.name }}</div>
+    <div class="role">{{ resume.job_role }}</div>
+    <div class="divider"></div>
+
+    <h3>Contact</h3>
+    <div class="contact-item">📞 {{ resume.phone }}</div>
+    <div class="contact-item">✉ {{ resume.email }}</div>
+    {% if resume.linkedin %}<div class="contact-item">🔗 {{ resume.linkedin }}</div>{% endif %}
+    {% if resume.github %}<div class="contact-item">🐙 {{ resume.github }}</div>{% endif %}
+
+    <h3>Skills</h3>
+    <ul>{% for skill in resume.skills.all %}<li>{{ skill.name }}</li>{% endfor %}</ul>
+
+    {% if resume.achievements.all %}
+      <h3>Achievements</h3>
+      <ul>{% for ach in resume.achievements.all %}<li>{{ ach.text }}</li>{% endfor %}</ul>
+    {% endif %}
+
+    {% if resume.certifications.all %}
+      <h3>Certifications</h3>
+      <ul>{% for cert in resume.certifications.all %}<li>{{ cert.name }}</li>{% endfor %}</ul>
+    {% endif %}
+  </div>
+
+  <div class="main">
+    <div class="section">
+      <h2>Profile</h2>
+      <div class="summary">{{ resume.summary }}</div>
+    </div>
+
+    <div class="section">
+      <h2>Work Experience</h2>
+      {% for exp in resume.experiences.all %}
+        <div class="entry">
+          <div class="entry-header">
+            <span class="entry-title">{{ exp.company }}</span>
+            <span class="entry-date">{{ exp.duration }}</span>
+          </div>
+          <div class="entry-subtitle">{{ exp.role }}</div>
+          <ul class="entry-desc">
+            {% for line in exp.description|splitlines %}
+              <li>{{ line }}</li>
+            {% endfor %}
+          </ul>
+        </div>
+      {% endfor %}
+    </div>
+
+    <div class="section">
+      <h2>Education</h2>
+      {% for edu in resume.educations.all %}
+        <div class="edu-item">
+          <div>
+            <span class="degree">{{ edu.degree }}</span>
+            <span class="edu-date">{{ edu.year }}</span>
+          </div>
+          <div class="school">{{ edu.college }}</div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>{{ resume.name }} – Resume</title>
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body { font-family: 'Georgia', serif; background: #f4f6f9; display:flex; justify-content:center; padding:2rem; }
+    .resume { max-width:900px; background:white; padding:2.5rem; border-radius:20px; box-shadow:0 10px 40px rgba(0,0,0,0.1); }
+    .header { display:flex; align-items:center; gap:2rem; border-bottom:4px solid {{ resume.color }}; padding-bottom:1.5rem; }
+    .profile-img { width:130px; height:130px; border-radius:50%; object-fit:cover; border:4px solid {{ resume.color }}; }
+    .header-text h1 { font-size:2.8rem; color:#1a202c; }
+    .header-text .role { font-size:1.4rem; color:{{ resume.color }}; font-weight:600; }
+    .header-text p { color:#4a5568; }
+    .section { margin-top:2rem; }
+    .section h3 { color:{{ resume.color }}; border-bottom:2px solid #e2e8f0; padding-bottom:0.3rem; margin-bottom:0.8rem; }
+    .section ul { list-style:disc; padding-left:1.5rem; line-height:1.8; }
+    .signature { text-align:right; margin-top:2rem; border-top:2px solid #e2e8f0; padding-top:1.5rem; }
+    .signature img { max-width:150px; }
+    .btn { display:inline-block; margin-top:1.5rem; padding:0.7rem 2rem; background:{{ resume.color }}; color:white; text-decoration:none; border-radius:30px; font-weight:600; }
+    .btn:hover { opacity:0.9; }
+    @media(max-width:600px){ .header{flex-direction:column; text-align:center;} }
+  </style>
+</head>
+<body>
+<div class="resume">
+  <div class="header">
+    {% if resume.profile_image %}
+      <img src="{{ resume.profile_image.url }}" class="profile-img" alt="Profile">
+    {% endif %}
+    <div class="header-text">
+      <h1>{{ resume.name }}</h1>
+      <div class="role">{{ resume.job_role }}</div>
+      <p>{{ resume.email }} | {{ resume.phone }}</p>
+      {% if resume.linkedin or resume.github %}
+        <p>{% if resume.linkedin %}<a href="{{ resume.linkedin }}">LinkedIn</a>{% endif %}
+           {% if resume.linkedin and resume.github %} | {% endif %}
+           {% if resume.github %}<a href="{{ resume.github }}">GitHub</a>{% endif %}</p>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="section"><h3>Summary</h3><p>{{ resume.summary }}</p></div>
+
+  <div class="section"><h3>Skills</h3><ul>{% for skill in resume.skills.all %}<li>{{ skill.name }}</li>{% endfor %}</ul></div>
+
+  <div class="section"><h3>Experience</h3>
+    {% for exp in resume.experiences.all %}
+      <div><strong>{{ exp.role }}</strong> at {{ exp.company }} ({{ exp.duration }})<br>{{ exp.description }}</div>
+    {% endfor %}
+  </div>
+
+  <div class="section"><h3>Education</h3>
+    {% for edu in resume.educations.all %}
+      <div>{{ edu.degree }} – {{ edu.college }} ({{ edu.year }})</div>
+    {% endfor %}
+  </div>
+
+  {% if resume.projects.all %}
+    <div class="section"><h3>Projects</h3>
+      {% for proj in resume.projects.all %}
+        <div><strong>{{ proj.name }}</strong> ({{ proj.tech }})<br>{{ proj.description }}</div>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  {% if resume.achievements.all %}
+    <div class="section"><h3>Achievements</h3><ul>{% for ach in resume.achievements.all %}<li>{{ ach.text }}</li>{% endfor %}</ul></div>
+  {% endif %}
+
+  {% if resume.certifications.all %}
+    <div class="section"><h3>Certifications</h3><ul>{% for cert in resume.certifications.all %}<li>{{ cert.name }}</li>{% endfor %}</ul></div>
+  {% endif %}
+
+  {% if resume.signature %}
+    <div class="signature"><img src="{{ resume.signature.url }}" alt="Signature"></div>
+  {% endif %}
+
+  {% if not is_pdf %}
+    <a href="{% url 'download' resume.id %}" class="btn">⬇ Download PDF</a>
+    <a href="{% url 'home' %}" style="margin-left:1rem;">← Edit</a>
+  {% endif %}
+</div>
+</body>
+</html>

@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="UTF-8"><title>{{ resume.name }}</title>
+<style>
+  body { font-family: 'Times New Roman', serif; margin:20px; }
+  .resume { max-width:850px; margin:auto; border:1px solid #ccc; padding:20px; }
+  .header { border-bottom:4px solid {{ resume.color }}; padding-bottom:15px; overflow:auto; }
+  .profile-img { width:120px; height:120px; border-radius:50%; float:left; margin-right:20px; border:3px solid {{ resume.color }}; }
+  .header-text { overflow:hidden; }
+  .header-text h1 { font-size:2.5rem; }
+  .role { color:{{ resume.color }}; font-weight:600; font-size:1.3rem; }
+  .section { margin-top:20px; }
+  .section h3 { color:{{ resume.color }}; border-bottom:2px solid #eee; padding-bottom:5px; }
+  ul { padding-left:20px; }
+  .signature { text-align:right; margin-top:20px; border-top:2px solid #ddd; padding-top:15px; }
+  .signature img { max-width:150px; }
+</style>
+</head>
+<body>
+<div class="resume">
+  <div class="header">
+    {% if profile_url %}<img src="{{ profile_url }}" class="profile-img">{% endif %}
+    <div class="header-text">
+      <h1>{{ resume.name }}</h1>
+      <div class="role">{{ resume.job_role }}</div>
+      <p>{{ resume.email }} | {{ resume.phone }}</p>
+      {% if resume.linkedin or resume.github %}<p>{% if resume.linkedin %}LinkedIn: {{ resume.linkedin }}{% endif %}{% if resume.linkedin and resume.github %} | {% endif %}{% if resume.github %}GitHub: {{ resume.github }}{% endif %}</p>{% endif %}
+    </div>
+  </div>
+  <div class="section"><h3>Summary</h3><p>{{ resume.summary }}</p></div>
+  <div class="section"><h3>Skills</h3><ul>{% for s in resume.skills.all %}<li>{{ s.name }}</li>{% endfor %}</ul></div>
+  <div class="section"><h3>Experience</h3>
+    {% for e in resume.experiences.all %}
+      <p><strong>{{ e.role }}</strong> at {{ e.company }} ({{ e.duration }})<br>{{ e.description }}</p>
+    {% endfor %}
+  </div>
+  <div class="section"><h3>Education</h3>
+    {% for e in resume.educations.all %}<p>{{ e.degree }} – {{ e.college }} ({{ e.year }})</p>{% endfor %}
+  </div>
+  {% if resume.projects.all %}
+    <div class="section"><h3>Projects</h3>
+      {% for p in resume.projects.all %}<p><strong>{{ p.name }}</strong> ({{ p.tech }})<br>{{ p.description }}</p>{% endfor %}
+    </div>
+  {% endif %}
+  {% if resume.achievements.all %}
+    <div class="section"><h3>Achievements</h3><ul>{% for a in resume.achievements.all %}<li>{{ a.text }}</li>{% endfor %}</ul></div>
+  {% endif %}
+  {% if resume.certifications.all %}
+    <div class="section"><h3>Certifications</h3><ul>{% for c in resume.certifications.all %}<li>{{ c.name }}</li>{% endfor %}</ul></div>
+  {% endif %}
+  {% if signature_url %}<div class="signature"><img src="{{ signature_url }}"></div>{% endif %}
+</div>
+</body>
+</html>
