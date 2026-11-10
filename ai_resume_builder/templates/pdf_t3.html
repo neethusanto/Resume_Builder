@@ -1,54 +1,228 @@
+{% load resume_filters %}
 <!DOCTYPE html>
 <html>
-<head><meta charset="UTF-8"><title>{{ resume.name }}</title>
-<style>
-  body { font-family: 'Times New Roman', serif; margin:20px; }
-  .resume { max-width:850px; margin:auto; border:1px solid #ccc; padding:20px; }
-  .header { border-bottom:4px solid {{ resume.color }}; padding-bottom:15px; overflow:auto; }
-  .profile-img { width:120px; height:120px; border-radius:50%; float:left; margin-right:20px; border:3px solid {{ resume.color }}; }
-  .header-text { overflow:hidden; }
-  .header-text h1 { font-size:2.5rem; }
-  .role { color:{{ resume.color }}; font-weight:600; font-size:1.3rem; }
-  .section { margin-top:20px; }
-  .section h3 { color:{{ resume.color }}; border-bottom:2px solid #eee; padding-bottom:5px; }
-  ul { padding-left:20px; }
-  .signature { text-align:right; margin-top:20px; border-top:2px solid #ddd; padding-top:15px; }
-  .signature img { max-width:150px; }
-</style>
+<head>
+  <meta charset="UTF-8">
+  <title>{{ resume.name }}</title>
+  <style>
+    @page {
+      size: a4 portrait;
+      margin: 1.2cm 1.5cm;
+    }
+    body {
+      font-family: 'Helvetica', sans-serif;
+      font-size: 9pt;
+      line-height: 1.45;
+      color: #27272a;
+    }
+    .header-table {
+      width: 100%;
+      margin-bottom: 6px;
+    }
+    .name {
+      font-size: 20pt;
+      font-weight: bold;
+      color: #09090b;
+    }
+    .role {
+      font-size: 10.5pt;
+      color: {{ resume.color }};
+      margin-top: 2px;
+      margin-bottom: 4px;
+    }
+    .profile-photo {
+      width: 65px;
+      height: 65px;
+    }
+    .contact-line {
+      font-size: 8pt;
+      color: #71717a;
+      border-top: 1px solid #e4e4e7;
+      padding-top: 5px;
+      margin-bottom: 10px;
+    }
+    .section-title {
+      font-size: 8.5pt;
+      font-weight: bold;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: #71717a;
+      border-bottom: 1px solid #e4e4e7;
+      padding-bottom: 2px;
+      margin-top: 12px;
+      margin-bottom: 6px;
+      page-break-inside: avoid;
+    }
+    .summary-text {
+      font-size: 8.5pt;
+      color: #3f3f46;
+      text-align: justify;
+      margin-bottom: 6px;
+    }
+    .entry-table {
+      width: 100%;
+      margin-bottom: 2px;
+      page-break-inside: avoid;
+    }
+    .entry-title {
+      font-size: 9pt;
+      font-weight: bold;
+      color: #09090b;
+    }
+    .entry-company {
+      font-size: 8.5pt;
+      color: {{ resume.color }};
+    }
+    .entry-date {
+      text-align: right;
+      font-size: 8pt;
+      color: #a1a1aa;
+    }
+    .bullet-list {
+      margin: 0;
+      padding-left: 12px;
+      font-size: 8.5pt;
+      color: #52525b;
+      page-break-inside: avoid;
+    }
+    .bullet-list li {
+      margin-bottom: 2px;
+    }
+    .skills-line {
+      font-size: 8.5pt;
+      color: #3f3f46;
+      line-height: 1.5;
+    }
+    .signature-container {
+      text-align: right;
+      margin-top: 15px;
+    }
+    .signature-img {
+      max-width: 110px;
+      max-height: 40px;
+    }
+  </style>
 </head>
 <body>
-<div class="resume">
-  <div class="header">
-    {% if profile_url %}<img src="{{ profile_url }}" class="profile-img">{% endif %}
-    <div class="header-text">
-      <h1>{{ resume.name }}</h1>
-      <div class="role">{{ resume.job_role }}</div>
-      <p>{{ resume.email }} | {{ resume.phone }}</p>
-      {% if resume.linkedin or resume.github %}<p>{% if resume.linkedin %}LinkedIn: {{ resume.linkedin }}{% endif %}{% if resume.linkedin and resume.github %} | {% endif %}{% if resume.github %}GitHub: {{ resume.github }}{% endif %}</p>{% endif %}
-    </div>
+
+  <table class="header-table" cellpadding="0" cellspacing="0">
+    <tr>
+      <td valign="top">
+        <div class="name">{{ resume.name }}</div>
+        <div class="role">{{ resume.job_role }}</div>
+      </td>
+      {% if profile_path %}
+        <td width="75" align="right" valign="top">
+          <img src="{{ profile_path }}" class="profile-photo">
+        </td>
+      {% endif %}
+    </tr>
+  </table>
+
+  <div class="contact-line">
+    {{ resume.email }} &nbsp;&bull;&nbsp; {{ resume.phone }}
+    {% if resume.linkedin %} &nbsp;&bull;&nbsp; LinkedIn: {{ resume.linkedin|clean_url }}{% endif %}
+    {% if resume.github %} &nbsp;&bull;&nbsp; GitHub: {{ resume.github|clean_url }}{% endif %}
   </div>
-  <div class="section"><h3>Summary</h3><p>{{ resume.summary }}</p></div>
-  <div class="section"><h3>Skills</h3><ul>{% for s in resume.skills.all %}<li>{{ s.name }}</li>{% endfor %}</ul></div>
-  <div class="section"><h3>Experience</h3>
-    {% for e in resume.experiences.all %}
-      <p><strong>{{ e.role }}</strong> at {{ e.company }} ({{ e.duration }})<br>{{ e.description }}</p>
+
+  {% if resume.summary %}
+    <div class="section-title">Summary</div>
+    <div class="summary-text">{{ resume.summary }}</div>
+  {% endif %}
+
+  {% if resume.experiences.all %}
+    <div class="section-title">Experience</div>
+    {% for exp in resume.experiences.all %}
+      <table class="entry-table" cellpadding="0" cellspacing="0">
+        <tr>
+          <td>
+            <span class="entry-title">{{ exp.role }}</span>
+            <span class="entry-company">/ {{ exp.company }}</span>
+          </td>
+          <td class="entry-date">{{ exp.duration }}</td>
+        </tr>
+      </table>
+      <ul class="bullet-list">
+        {% for line in exp.description|splitlines %}
+          <li>{{ line }}</li>
+        {% empty %}
+          <li>{{ exp.description }}</li>
+        {% endfor %}
+      </ul>
+      <div style="height: 4px;"></div>
     {% endfor %}
-  </div>
-  <div class="section"><h3>Education</h3>
-    {% for e in resume.educations.all %}<p>{{ e.degree }} – {{ e.college }} ({{ e.year }})</p>{% endfor %}
-  </div>
-  {% if resume.projects.all %}
-    <div class="section"><h3>Projects</h3>
-      {% for p in resume.projects.all %}<p><strong>{{ p.name }}</strong> ({{ p.tech }})<br>{{ p.description }}</p>{% endfor %}
+  {% endif %}
+
+  {% if resume.educations.all %}
+    <div class="section-title">Education</div>
+    {% for edu in resume.educations.all %}
+      <table class="entry-table" cellpadding="0" cellspacing="0">
+        <tr>
+          <td>
+            <span class="entry-title">{{ edu.degree }}</span>
+            <span class="entry-company">/ {{ edu.college }}</span>
+          </td>
+          <td class="entry-date">{{ edu.year }}</td>
+        </tr>
+      </table>
+      <div style="height: 3px;"></div>
+    {% endfor %}
+  {% endif %}
+
+  {% if resume.skills.all %}
+    <div class="section-title">Skills</div>
+    <div class="skills-line">
+      {% for skill in resume.skills.all %}
+        — {{ skill.name }} &nbsp;&nbsp;
+      {% endfor %}
     </div>
   {% endif %}
+
+  {% if resume.projects.all %}
+    <div class="section-title">Projects</div>
+    {% for proj in resume.projects.all %}
+      <table class="entry-table" cellpadding="0" cellspacing="0">
+        <tr>
+          <td>
+            <span class="entry-title">{{ proj.name }}</span>
+            {% if proj.tech %}<span class="entry-company">({{ proj.tech }})</span>{% endif %}
+          </td>
+        </tr>
+      </table>
+      <ul class="bullet-list">
+        {% for line in proj.description|splitlines %}
+          <li>{{ line }}</li>
+        {% empty %}
+          <li>{{ proj.description }}</li>
+        {% endfor %}
+      </ul>
+      <div style="height: 4px;"></div>
+    {% endfor %}
+  {% endif %}
+
   {% if resume.achievements.all %}
-    <div class="section"><h3>Achievements</h3><ul>{% for a in resume.achievements.all %}<li>{{ a.text }}</li>{% endfor %}</ul></div>
+    <div class="section-title">Achievements</div>
+    <ul class="bullet-list">
+      {% for ach in resume.achievements.all %}
+        <li>{{ ach.text }}</li>
+      {% endfor %}
+    </ul>
   {% endif %}
+
   {% if resume.certifications.all %}
-    <div class="section"><h3>Certifications</h3><ul>{% for c in resume.certifications.all %}<li>{{ c.name }}</li>{% endfor %}</ul></div>
+    <div class="section-title">Certifications</div>
+    <ul class="bullet-list">
+      {% for cert in resume.certifications.all %}
+        <li>{{ cert.name }}</li>
+      {% endfor %}
+    </ul>
   {% endif %}
-  {% if signature_url %}<div class="signature"><img src="{{ signature_url }}"></div>{% endif %}
-</div>
+
+  {% if signature_path %}
+    <div class="signature-container">
+      <img src="{{ signature_path }}" class="signature-img">
+    </div>
+  {% endif %}
+
 </body>
 </html>

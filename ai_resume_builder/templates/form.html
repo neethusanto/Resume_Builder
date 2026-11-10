@@ -1,141 +1,860 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Resume Builder</title>
+  <title>{% if is_edit %}Edit Resume - {{ resume.name }}{% else %}Build Your Resume - ResumeCraft{% endif %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
-    body { font-family: 'Segoe UI', sans-serif; background: #f0f2f5; padding: 2rem; }
-    .container { max-width: 900px; margin: auto; background: white; padding: 2rem; border-radius: 20px; box-shadow: 0 10px 40px rgba(0,0,0,0.08); }
-    h2 { border-left: 5px solid #3498db; padding-left: 1rem; }
-    .form-group { margin-bottom: 1.2rem; }
-    label { font-weight: 600; display: block; margin-bottom: 0.3rem; }
-    input, textarea, select { width: 100%; padding: 0.7rem; border: 1px solid #ddd; border-radius: 8px; box-sizing: border-box; }
-    .inline-group { background: #f8f9fa; padding: 1rem; border-radius: 10px; margin-bottom: 1.5rem; }
-    .btn { background: #2c3e50; color: white; padding: 0.8rem 2rem; border: none; border-radius: 30px; font-weight: 600; cursor: pointer; }
-    .btn:hover { background: #1a252f; }
-    hr { margin: 2rem 0; }
-    .row { display: flex; gap: 20px; flex-wrap: wrap; }
-    .col { flex: 1; min-width: 200px; }
-    .errorlist { color: #d9534f; list-style: none; padding-left: 0; margin: 0.3rem 0; }
-    .errorlist li { font-size: 0.9rem; }
-    .formset-errors { color: #d9534f; margin-bottom: 1rem; }
+    :root {
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --primary-light: #eff6ff;
+      --bg-main: #f8fafc;
+      --card-bg: #ffffff;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --border-color: #e2e8f0;
+      --border-focus: #3b82f6;
+      --danger: #ef4444;
+      --danger-light: #fef2f2;
+      --success: #10b981;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: var(--bg-main);
+      color: var(--text-main);
+      line-height: 1.5;
+      padding-bottom: 5rem;
+    }
+    .navbar {
+      background: #ffffff;
+      border-bottom: 1px solid var(--border-color);
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.03);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      text-decoration: none;
+      color: var(--text-main);
+      font-weight: 800;
+      font-size: 1.25rem;
+    }
+    .brand span {
+      background: linear-gradient(135deg, #2563eb, #7c3aed);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .nav-actions {
+      display: flex;
+      gap: 0.8rem;
+    }
+    .container {
+      max-width: 960px;
+      margin: 2.5rem auto;
+      padding: 0 1.25rem;
+    }
+    .page-header {
+      margin-bottom: 2rem;
+      text-align: center;
+    }
+    .page-header h1 {
+      font-size: 2.2rem;
+      font-weight: 800;
+      color: #0f172a;
+      letter-spacing: -0.5px;
+    }
+    .page-header p {
+      color: var(--text-muted);
+      margin-top: 0.5rem;
+      font-size: 1.05rem;
+    }
+    .form-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 20px;
+      padding: 2rem;
+      margin-bottom: 2rem;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.03);
+    }
+    .section-title {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: #1e293b;
+      margin-bottom: 1.5rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 1px solid var(--border-color);
+    }
+    .section-title .icon {
+      font-size: 1.35rem;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.25rem;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 1.25rem;
+    }
+    @media (max-width: 768px) {
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    }
+    .form-group {
+      margin-bottom: 1.25rem;
+    }
+    .form-group label {
+      display: block;
+      font-weight: 600;
+      font-size: 0.9rem;
+      color: #334155;
+      margin-bottom: 0.4rem;
+    }
+    .form-input, .form-select {
+      width: 100%;
+      padding: 0.75rem 1rem;
+      font-size: 0.95rem;
+      font-family: inherit;
+      border: 1.5px solid var(--border-color);
+      border-radius: 10px;
+      color: var(--text-main);
+      background-color: #ffffff;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .form-input:focus, .form-select:focus {
+      outline: none;
+      border-color: var(--border-focus);
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+    }
+    .form-file-input {
+      width: 100%;
+      padding: 0.5rem;
+      font-size: 0.9rem;
+      border: 1.5px dashed var(--border-color);
+      border-radius: 10px;
+      background: #fafafa;
+      cursor: pointer;
+    }
+    /* Template Picker Cards */
+    .template-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 1rem;
+      margin-top: 0.5rem;
+    }
+    .template-card {
+      border: 2px solid var(--border-color);
+      border-radius: 12px;
+      padding: 1rem 0.5rem;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s;
+      background: #ffffff;
+      position: relative;
+    }
+    .template-card:hover {
+      border-color: #93c5fd;
+      transform: translateY(-2px);
+    }
+    .template-card.active {
+      border-color: var(--primary);
+      background: var(--primary-light);
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.15);
+    }
+    .template-card .preview-box {
+      width: 100%;
+      height: 70px;
+      border-radius: 6px;
+      margin-bottom: 0.6rem;
+      display: flex;
+      flex-direction: column;
+      padding: 6px;
+      gap: 3px;
+      background: #f1f5f9;
+      border: 1px solid #e2e8f0;
+      overflow: hidden;
+    }
+    .template-card.active .preview-box {
+      background: #ffffff;
+    }
+    .tpl-line { height: 4px; border-radius: 2px; background: #cbd5e1; }
+    .tpl-line.accent { background: var(--primary); }
+    .template-card h4 {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #1e293b;
+    }
+    /* Color Swatches */
+    .color-swatches {
+      display: flex;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      margin-top: 0.5rem;
+    }
+    .color-swatch {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      cursor: pointer;
+      border: 3px solid #ffffff;
+      box-shadow: 0 0 0 1.5px #cbd5e1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: bold;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .color-swatch:hover {
+      transform: scale(1.1);
+    }
+    .color-swatch.active {
+      box-shadow: 0 0 0 3px #2563eb;
+      transform: scale(1.15);
+    }
+    /* Item Card within Formsets */
+    .item-card {
+      background: #f8fafc;
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 1.25rem;
+      margin-bottom: 1rem;
+      position: relative;
+      transition: border-color 0.2s;
+    }
+    .item-card:hover {
+      border-color: #cbd5e1;
+    }
+    .item-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.75rem;
+    }
+    .item-num {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .btn-remove {
+      background: var(--danger-light);
+      color: var(--danger);
+      border: 1px solid #fecaca;
+      border-radius: 8px;
+      padding: 0.3rem 0.65rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      transition: all 0.2s;
+    }
+    .btn-remove:hover {
+      background: #fee2e2;
+      color: #b91c1c;
+    }
+    .btn-add {
+      background: #ffffff;
+      color: var(--primary);
+      border: 1.5px dashed #93c5fd;
+      border-radius: 12px;
+      padding: 0.75rem 1.25rem;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      transition: all 0.2s;
+      margin-top: 0.5rem;
+    }
+    .btn-add:hover {
+      background: var(--primary-light);
+      border-color: var(--primary);
+      color: var(--primary-dark);
+    }
+    /* Action Bar */
+    .action-bar {
+      position: sticky;
+      bottom: 1.5rem;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 1rem 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+      z-index: 90;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.75rem 1.6rem;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      text-decoration: none;
+      cursor: pointer;
+      transition: all 0.2s;
+      border: none;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      color: white;
+      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.3);
+    }
+    .btn-primary:hover {
+      box-shadow: 0 6px 20px rgba(37, 99, 235, 0.4);
+      transform: translateY(-1px);
+    }
+    .btn-secondary {
+      background: #f1f5f9;
+      color: #475569;
+    }
+    .btn-secondary:hover {
+      background: #e2e8f0;
+      color: #0f172a;
+    }
+    .errorlist {
+      color: var(--danger);
+      font-size: 0.85rem;
+      list-style: none;
+      margin-top: 0.25rem;
+    }
+    .delete-checkbox-wrapper {
+      display: none;
+    }
   </style>
 </head>
 <body>
-<div class="container">
-  <h2> 🛠 Build Your Professional Resume</h2>
-  <form method="POST" enctype="multipart/form-data">
-    {% csrf_token %}
-    {{ form.non_field_errors }}
 
-    <div class="row">
-      <div class="col">{{ form.name.label_tag }}{{ form.name }}{{ form.name.errors }}</div>
-      <div class="col">{{ form.job_role.label_tag }}{{ form.job_role }}{{ form.job_role.errors }}</div>
+  <nav class="navbar">
+    <a href="{% url 'resume_list' %}" class="brand">
+      <span>📄 ResumeCraft</span>
+    </a>
+    <div class="nav-actions">
+      <a href="{% url 'resume_list' %}" class="btn btn-secondary">📋 My Resumes</a>
+      <a href="{% url 'home' %}" class="btn btn-primary">+ New Resume</a>
     </div>
-    <div class="row">
-      <div class="col">{{ form.email.label_tag }}{{ form.email }}{{ form.email.errors }}</div>
-      <div class="col">{{ form.phone.label_tag }}{{ form.phone }}{{ form.phone.errors }}</div>
-    </div>
-    <div class="row">
-      <div class="col">{{ form.linkedin.label_tag }}{{ form.linkedin }}{{ form.linkedin.errors }}</div>
-      <div class="col">{{ form.github.label_tag }}{{ form.github }}{{ form.github.errors }}</div>
-    </div>
-    <div class="form-group">
-      {{ form.summary.label_tag }}{{ form.summary }}{{ form.summary.errors }}
-    </div>
-    <div class="row">
-      <div class="col">{{ form.template.label_tag }}{{ form.template }}{{ form.template.errors }}</div>
-      <div class="col">{{ form.color.label_tag }}{{ form.color }}{{ form.color.errors }}</div>
-    </div>
-    <div class="row">
-      <div class="col">{{ form.profile_image.label_tag }}{{ form.profile_image }}{{ form.profile_image.errors }}</div>
-      <div class="col">{{ form.signature.label_tag }}{{ form.signature }}{{ form.signature.errors }}</div>
+  </nav>
+
+  <div class="container">
+    <div class="page-header">
+      <h1>{% if is_edit %}✏ Edit Resume{% else %}🛠 Build Your Professional Resume{% endif %}</h1>
+      <p>Select your favorite design, fill in your details, and export a polished resume in seconds.</p>
     </div>
 
-    <hr>
+    <form method="POST" enctype="multipart/form-data" id="resume-form">
+      {% csrf_token %}
+      {{ form.non_field_errors }}
 
-    <h3>Skills</h3>
-    {{ skill_formset.management_form }}
-    {{ skill_formset.non_form_errors }}
-    {% for form in skill_formset %}
-      <div class="inline-group">
-        {{ form.id }}
-        {{ form.name }}{{ form.name.errors }}
-        {% if form.instance.pk %}
-          <label>Delete: {{ form.DELETE }}</label>
-        {% endif %}
+      <!-- DESIGN & THEME -->
+      <div class="form-card">
+        <div class="section-title">
+          <span class="icon">🎨</span>
+          <span>Template & Theme Selection</span>
+        </div>
+
+        <div class="form-group">
+          <label>Select Template Style</label>
+          <div style="display:none;">{{ form.template }}</div>
+          <div class="template-grid" id="template-options">
+            <div class="template-card" data-val="t1">
+              <div class="preview-box">
+                <div class="tpl-line accent" style="width:70%; margin:auto;"></div>
+                <div class="tpl-line" style="width:40%; margin:2px auto;"></div>
+                <div class="tpl-line" style="width:100%; margin-top:5px;"></div>
+                <div class="tpl-line" style="width:90%;"></div>
+              </div>
+              <h4>Classic</h4>
+            </div>
+
+            <div class="template-card" data-val="t2">
+              <div class="preview-box">
+                <div style="display:flex; gap:4px; align-items:center;">
+                  <div style="width:14px; height:14px; border-radius:50%; background:#2563eb;"></div>
+                  <div class="tpl-line accent" style="flex:1;"></div>
+                </div>
+                <div class="tpl-line" style="width:100%; margin-top:5px;"></div>
+                <div class="tpl-line" style="width:85%;"></div>
+              </div>
+              <h4>Modern</h4>
+            </div>
+
+            <div class="template-card" data-val="t3">
+              <div class="preview-box">
+                <div class="tpl-line accent" style="width:50%;"></div>
+                <div style="height:1px; background:#cbd5e1; margin:4px 0;"></div>
+                <div class="tpl-line" style="width:100%;"></div>
+                <div class="tpl-line" style="width:80%;"></div>
+              </div>
+              <h4>Minimal</h4>
+            </div>
+
+            <div class="template-card" data-val="t4">
+              <div class="preview-box" style="background:#1e293b;">
+                <div class="tpl-line" style="background:#38bdf8; width:65%;"></div>
+                <div class="tpl-line" style="background:#94a3b8; width:45%; margin-top:2px;"></div>
+                <div class="tpl-line" style="background:#64748b; width:95%; margin-top:6px;"></div>
+              </div>
+              <h4>Dark</h4>
+            </div>
+
+            <div class="template-card" data-val="t5">
+              <div class="preview-box">
+                <div style="height:16px; background:#2563eb; border-radius:4px; margin-bottom:3px;"></div>
+                <div style="display:flex; gap:4px;">
+                  <div style="width:3px; background:#2563eb; border-radius:2px;"></div>
+                  <div style="flex:1;">
+                    <div class="tpl-line" style="width:90%;"></div>
+                    <div class="tpl-line" style="width:70%; margin-top:3px;"></div>
+                  </div>
+                </div>
+              </div>
+              <h4>Creative</h4>
+            </div>
+
+            <div class="template-card" data-val="t6">
+              <div class="preview-box" style="flex-direction:row; gap:4px; padding:3px;">
+                <div style="width:32%; background:#1e293b; border-radius:3px;"></div>
+                <div style="flex:1; display:flex; flex-direction:column; gap:3px;">
+                  <div class="tpl-line accent" style="width:80%;"></div>
+                  <div class="tpl-line" style="width:100%;"></div>
+                  <div class="tpl-line" style="width:90%;"></div>
+                </div>
+              </div>
+              <h4>Split Sidebar</h4>
+            </div>
+          </div>
+          {{ form.template.errors }}
+        </div>
+
+        <div class="form-group" style="margin-top:1.5rem;">
+          <label>Accent Color</label>
+          <div style="display:none;">{{ form.color }}</div>
+          <div class="color-swatches" id="color-options">
+            <div class="color-swatch" data-color="#2c3e50" style="background-color: #2c3e50;" title="Navy"></div>
+            <div class="color-swatch" data-color="#3498db" style="background-color: #3498db;" title="Blue"></div>
+            <div class="color-swatch" data-color="#e74c3c" style="background-color: #e74c3c;" title="Red"></div>
+            <div class="color-swatch" data-color="#27ae60" style="background-color: #27ae60;" title="Green"></div>
+            <div class="color-swatch" data-color="#8e44ad" style="background-color: #8e44ad;" title="Purple"></div>
+            <div class="color-swatch" data-color="#f39c12" style="background-color: #f39c12;" title="Orange"></div>
+            <div class="color-swatch" data-color="#1abc9c" style="background-color: #1abc9c;" title="Teal"></div>
+          </div>
+          {{ form.color.errors }}
+        </div>
       </div>
-    {% endfor %}
 
-    <h3>Experience</h3>
-    {{ exp_formset.management_form }}
-    {{ exp_formset.non_form_errors }}
-    {% for form in exp_formset %}
-      <div class="inline-group">
-        {{ form.id }}
-        {{ form.company }}{{ form.company.errors }} {{ form.role }}{{ form.role.errors }} {{ form.duration }}{{ form.duration.errors }}
-        {{ form.description }}{{ form.description.errors }}
-        {% if form.instance.pk %}
-          <label>Delete: {{ form.DELETE }}</label>
-        {% endif %}
+      <!-- PERSONAL INFORMATION -->
+      <div class="form-card">
+        <div class="section-title">
+          <span class="icon">👤</span>
+          <span>Personal Information</span>
+        </div>
+
+        <div class="grid-2">
+          <div class="form-group">
+            <label>Full Name *</label>
+            {{ form.name }}
+            {{ form.name.errors }}
+          </div>
+          <div class="form-group">
+            <label>Job Title / Headline *</label>
+            {{ form.job_role }}
+            {{ form.job_role.errors }}
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="form-group">
+            <label>Email Address *</label>
+            {{ form.email }}
+            {{ form.email.errors }}
+          </div>
+          <div class="form-group">
+            <label>Phone Number *</label>
+            {{ form.phone }}
+            {{ form.phone.errors }}
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="form-group">
+            <label>LinkedIn Profile URL</label>
+            {{ form.linkedin }}
+            {{ form.linkedin.errors }}
+          </div>
+          <div class="form-group">
+            <label>GitHub or Portfolio URL</label>
+            {{ form.github }}
+            {{ form.github.errors }}
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="form-group">
+            <label>Profile Photo (Optional)</label>
+            {{ form.profile_image }}
+            {{ form.profile_image.errors }}
+          </div>
+          <div class="form-group">
+            <label>Digital Signature (Optional)</label>
+            {{ form.signature }}
+            {{ form.signature.errors }}
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Professional Summary *</label>
+          {{ form.summary }}
+          {{ form.summary.errors }}
+        </div>
       </div>
-    {% endfor %}
 
-    <h3>Education</h3>
-    {{ edu_formset.management_form }}
-    {{ edu_formset.non_form_errors }}
-    {% for form in edu_formset %}
-      <div class="inline-group">
-        {{ form.id }}
-        {{ form.degree }}{{ form.degree.errors }} {{ form.college }}{{ form.college.errors }} {{ form.year }}{{ form.year.errors }}
-        {% if form.instance.pk %}
-          <label>Delete: {{ form.DELETE }}</label>
-        {% endif %}
+      <!-- WORK EXPERIENCE -->
+      <div class="form-card">
+        <div class="section-title">
+          <span class="icon">💼</span>
+          <span>Work Experience</span>
+        </div>
+        {{ exp_formset.management_form }}
+        {{ exp_formset.non_form_errors }}
+        <div id="experience-container">
+          {% for f in exp_formset %}
+            <div class="item-card formset-item">
+              {{ f.id }}
+              <div class="item-header">
+                <span class="item-num">Experience #{{ forloop.counter }}</span>
+                <button type="button" class="btn-remove" onclick="removeItem(this)">🗑 Remove</button>
+              </div>
+              <div class="grid-3">
+                <div class="form-group">
+                  <label>Company Name</label>
+                  {{ f.company }}{{ f.company.errors }}
+                </div>
+                <div class="form-group">
+                  <label>Job Title / Role</label>
+                  {{ f.role }}{{ f.role.errors }}
+                </div>
+                <div class="form-group">
+                  <label>Duration / Dates</label>
+                  {{ f.duration }}{{ f.duration.errors }}
+                </div>
+              </div>
+              <div class="form-group">
+                <label>Key Responsibilities & Achievements</label>
+                {{ f.description }}{{ f.description.errors }}
+              </div>
+              <div class="delete-checkbox-wrapper">{{ f.DELETE }}</div>
+            </div>
+          {% endfor %}
+        </div>
+        <button type="button" class="btn-add" onclick="addItem('experience')">+ Add Another Experience</button>
       </div>
-    {% endfor %}
 
-    <h3>Projects</h3>
-    {{ proj_formset.management_form }}
-    {{ proj_formset.non_form_errors }}
-    {% for form in proj_formset %}
-      <div class="inline-group">
-        {{ form.id }}
-        {{ form.name }}{{ form.name.errors }} {{ form.description }}{{ form.description.errors }} {{ form.tech }}{{ form.tech.errors }}
-        {% if form.instance.pk %}
-          <label>Delete: {{ form.DELETE }}</label>
-        {% endif %}
+      <!-- EDUCATION -->
+      <div class="form-card">
+        <div class="section-title">
+          <span class="icon">🎓</span>
+          <span>Education</span>
+        </div>
+        {{ edu_formset.management_form }}
+        {{ edu_formset.non_form_errors }}
+        <div id="education-container">
+          {% for f in edu_formset %}
+            <div class="item-card formset-item">
+              {{ f.id }}
+              <div class="item-header">
+                <span class="item-num">Education #{{ forloop.counter }}</span>
+                <button type="button" class="btn-remove" onclick="removeItem(this)">🗑 Remove</button>
+              </div>
+              <div class="grid-3">
+                <div class="form-group">
+                  <label>Degree / Certificate</label>
+                  {{ f.degree }}{{ f.degree.errors }}
+                </div>
+                <div class="form-group">
+                  <label>College / University</label>
+                  {{ f.college }}{{ f.college.errors }}
+                </div>
+                <div class="form-group">
+                  <label>Year / Graduation Date</label>
+                  {{ f.year }}{{ f.year.errors }}
+                </div>
+              </div>
+              <div class="delete-checkbox-wrapper">{{ f.DELETE }}</div>
+            </div>
+          {% endfor %}
+        </div>
+        <button type="button" class="btn-add" onclick="addItem('education')">+ Add Another Education</button>
       </div>
-    {% endfor %}
 
-    <h3>Achievements</h3>
-    {{ ach_formset.management_form }}
-    {{ ach_formset.non_form_errors }}
-    {% for form in ach_formset %}
-      <div class="inline-group">
-        {{ form.id }}
-        {{ form.text }}{{ form.text.errors }}
-        {% if form.instance.pk %}
-          <label>Delete: {{ form.DELETE }}</label>
-        {% endif %}
+      <!-- SKILLS -->
+      <div class="form-card">
+        <div class="section-title">
+          <span class="icon">⚡</span>
+          <span>Skills</span>
+        </div>
+        {{ skill_formset.management_form }}
+        {{ skill_formset.non_form_errors }}
+        <div id="skill-container">
+          {% for f in skill_formset %}
+            <div class="item-card formset-item">
+              {{ f.id }}
+              <div class="item-header">
+                <span class="item-num">Skill #{{ forloop.counter }}</span>
+                <button type="button" class="btn-remove" onclick="removeItem(this)">🗑 Remove</button>
+              </div>
+              <div class="form-group" style="margin-bottom:0;">
+                <label>Skill Name</label>
+                {{ f.name }}{{ f.name.errors }}
+              </div>
+              <div class="delete-checkbox-wrapper">{{ f.DELETE }}</div>
+            </div>
+          {% endfor %}
+        </div>
+        <button type="button" class="btn-add" onclick="addItem('skill')">+ Add Another Skill</button>
       </div>
-    {% endfor %}
 
-    <h3>Certifications</h3>
-    {{ cert_formset.management_form }}
-    {{ cert_formset.non_form_errors }}
-    {% for form in cert_formset %}
-      <div class="inline-group">
-        {{ form.id }}
-        {{ form.name }}{{ form.name.errors }}
-        {% if form.instance.pk %}
-          <label>Delete: {{ form.DELETE }}</label>
-        {% endif %}
+      <!-- PROJECTS -->
+      <div class="form-card">
+        <div class="section-title">
+          <span class="icon">🚀</span>
+          <span>Projects</span>
+        </div>
+        {{ proj_formset.management_form }}
+        {{ proj_formset.non_form_errors }}
+        <div id="project-container">
+          {% for f in proj_formset %}
+            <div class="item-card formset-item">
+              {{ f.id }}
+              <div class="item-header">
+                <span class="item-num">Project #{{ forloop.counter }}</span>
+                <button type="button" class="btn-remove" onclick="removeItem(this)">🗑 Remove</button>
+              </div>
+              <div class="grid-2">
+                <div class="form-group">
+                  <label>Project Name</label>
+                  {{ f.name }}{{ f.name.errors }}
+                </div>
+                <div class="form-group">
+                  <label>Technologies Used</label>
+                  {{ f.tech }}{{ f.tech.errors }}
+                </div>
+              </div>
+              <div class="form-group">
+                <label>Description & Impact</label>
+                {{ f.description }}{{ f.description.errors }}
+              </div>
+              <div class="delete-checkbox-wrapper">{{ f.DELETE }}</div>
+            </div>
+          {% endfor %}
+        </div>
+        <button type="button" class="btn-add" onclick="addItem('project')">+ Add Another Project</button>
       </div>
-    {% endfor %}
 
-    <button type="submit" class="btn">Preview Resume</button>
-  </form>
-</div>
+      <!-- ACHIEVEMENTS & CERTIFICATIONS -->
+      <div class="grid-2">
+        <!-- Achievements -->
+        <div class="form-card">
+          <div class="section-title">
+            <span class="icon">🏆</span>
+            <span>Key Achievements</span>
+          </div>
+          {{ ach_formset.management_form }}
+          {{ ach_formset.non_form_errors }}
+          <div id="achievement-container">
+            {% for f in ach_formset %}
+              <div class="item-card formset-item">
+                {{ f.id }}
+                <div class="item-header">
+                  <span class="item-num">Achievement #{{ forloop.counter }}</span>
+                  <button type="button" class="btn-remove" onclick="removeItem(this)">🗑 Remove</button>
+                </div>
+                <div class="form-group" style="margin-bottom:0;">
+                  <label>Achievement Details</label>
+                  {{ f.text }}{{ f.text.errors }}
+                </div>
+                <div class="delete-checkbox-wrapper">{{ f.DELETE }}</div>
+              </div>
+            {% endfor %}
+          </div>
+          <button type="button" class="btn-add" onclick="addItem('achievement')">+ Add Achievement</button>
+        </div>
+
+        <!-- Certifications -->
+        <div class="form-card">
+          <div class="section-title">
+            <span class="icon">📜</span>
+            <span>Certifications</span>
+          </div>
+          {{ cert_formset.management_form }}
+          {{ cert_formset.non_form_errors }}
+          <div id="certification-container">
+            {% for f in cert_formset %}
+              <div class="item-card formset-item">
+                {{ f.id }}
+                <div class="item-header">
+                  <span class="item-num">Certification #{{ forloop.counter }}</span>
+                  <button type="button" class="btn-remove" onclick="removeItem(this)">🗑 Remove</button>
+                </div>
+                <div class="form-group" style="margin-bottom:0;">
+                  <label>Certification Name</label>
+                  {{ f.name }}{{ f.name.errors }}
+                </div>
+                <div class="delete-checkbox-wrapper">{{ f.DELETE }}</div>
+              </div>
+            {% endfor %}
+          </div>
+          <button type="button" class="btn-add" onclick="addItem('certification')">+ Add Certification</button>
+        </div>
+      </div>
+
+      <!-- STICKY ACTION BAR -->
+      <div class="action-bar">
+        <a href="{% url 'resume_list' %}" class="btn btn-secondary">← Back to Resumes</a>
+        <button type="submit" class="btn btn-primary">✨ Save & Preview Resume</button>
+      </div>
+    </form>
+  </div>
+
+  <script>
+    // Visual Template Selection
+    const tplSelect = document.getElementById('template-select') || document.querySelector('[name="template"]');
+    const tplCards = document.querySelectorAll('.template-card');
+
+    function syncTemplateUI(val) {
+      tplCards.forEach(card => {
+        if (card.getAttribute('data-val') === val) {
+          card.classList.add('active');
+        } else {
+          card.classList.remove('active');
+        }
+      });
+      if (tplSelect) tplSelect.value = val;
+    }
+
+    if (tplSelect) {
+      syncTemplateUI(tplSelect.value || 't1');
+      tplCards.forEach(card => {
+        card.addEventListener('click', () => {
+          syncTemplateUI(card.getAttribute('data-val'));
+        });
+      });
+    }
+
+    // Visual Color Selection
+    const colorSelect = document.getElementById('color-select') || document.querySelector('[name="color"]');
+    const colorSwatches = document.querySelectorAll('.color-swatch');
+
+    function syncColorUI(val) {
+      colorSwatches.forEach(swatch => {
+        if (swatch.getAttribute('data-color') === val) {
+          swatch.classList.add('active');
+          swatch.innerHTML = '✓';
+        } else {
+          swatch.classList.remove('active');
+          swatch.innerHTML = '';
+        }
+      });
+      if (colorSelect) colorSelect.value = val;
+    }
+
+    if (colorSelect) {
+      syncColorUI(colorSelect.value || '#2c3e50');
+      colorSwatches.forEach(swatch => {
+        swatch.addEventListener('click', () => {
+          syncColorUI(swatch.getAttribute('data-color'));
+        });
+      });
+    }
+
+    // Dynamic Formset Addition & Removal
+    const formsetPrefixes = {
+      'experience': 'experiences',
+      'education': 'educations',
+      'skill': 'skills',
+      'project': 'projects',
+      'achievement': 'achievements',
+      'certification': 'certifications'
+    };
+
+    function addItem(type) {
+      const container = document.getElementById(`${type}-container`);
+      const prefix = formsetPrefixes[type];
+      const totalFormsInput = document.querySelector(`[name="${prefix}-TOTAL_FORMS"]`);
+      if (!container || !totalFormsInput) return;
+
+      const currentCount = parseInt(totalFormsInput.value, 10);
+      const items = container.querySelectorAll('.formset-item');
+      if (items.length === 0) return;
+
+      // Clone the last item
+      const templateItem = items[items.length - 1];
+      const newItem = templateItem.cloneNode(true);
+
+      // Clean inputs in cloned item
+      newItem.style.display = 'block';
+      const regex = new RegExp(`${prefix}-(\\d+)-`, 'g');
+      newItem.innerHTML = newItem.innerHTML.replace(regex, `${prefix}-${currentCount}-`);
+
+      // Reset values
+      const inputs = newItem.querySelectorAll('input, textarea, select');
+      inputs.forEach(input => {
+        if (input.type === 'checkbox') {
+          input.checked = false;
+        } else if (input.name && input.name.endsWith('-id')) {
+          input.value = '';
+        } else {
+          input.value = '';
+        }
+      });
+
+      // Update item number label
+      const numLabel = newItem.querySelector('.item-num');
+      if (numLabel) {
+        numLabel.textContent = `${type.charAt(0).toUpperCase() + type.slice(1)} #${currentCount + 1}`;
+      }
+
+      container.appendChild(newItem);
+      totalFormsInput.value = currentCount + 1;
+    }
+
+    function removeItem(btn) {
+      const itemCard = btn.closest('.formset-item');
+      const deleteCheckbox = itemCard.querySelector('input[type="checkbox"][name$="-DELETE"]');
+      if (deleteCheckbox) {
+        // If it's an existing saved item in database, check DELETE and hide it
+        deleteCheckbox.checked = true;
+        itemCard.style.display = 'none';
+      } else {
+        // If it's a freshly added item in DOM, remove it
+        itemCard.remove();
+      }
+    }
+  </script>
 </body>
 </html>

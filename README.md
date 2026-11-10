@@ -1,42 +1,69 @@
 # 📄 Django Resume Builder
 
-A powerful web-based resume builder built with Django. Easily create, preview, and download professional resumes with multiple templates, customizable colors, and a clean form interface. Supports inline editing of skills, experience, education, projects, achievements, and certifications. Generates PDF downloads using `xhtml2pdf`.
+A modern, full-featured web-based resume builder built with Django. Create, customize, live-preview, and export beautiful professional resumes with multiple templates, dynamic formsets, custom accent colors, and print-ready PDF export.
 
 ---
 
-## ✨ Features
+## ✨ Key Features & Improvements
 
-- **6 Resume Templates** – Classic, Modern, Minimal, Dark, Creative, and Professional Split.
-- **Customizable Colors** – Choose from 7 accent colors to match your style.
-- **Profile & Signature Images** – Upload a profile photo and a digital signature.
-- **Inline Formsets** – Add/remove multiple entries for skills, experiences, education, projects, achievements, and certifications.
-- **Live Preview** – View your resume instantly after creation.
-- **PDF Export** – Download your resume as a print-ready PDF.
-- **Responsive Design** – Works on desktop and mobile devices.
+- **6 Distinct Resume Templates**:
+  - **Classic (t1)** – Elegant serif typography, traditional centered header, dignified corporate style.
+  - **Modern (t2)** – Contemporary tech layout, stylish badges, accent borders, clean sans-serif typography.
+  - **Minimal (t3)** – Minimalist Scandinavian layout, delicate hairline dividers, airy whitespace.
+  - **Dark Executive (t4)** – Sleek dark slate aesthetic with glowing accents and high-contrast typography.
+  - **Creative Timeline (t5)** – Left-hand continuous career timeline with visual node markers and colored banner.
+  - **Professional Split (t6)** – Modern two-column layout with left navy sidebar (contacts, skills, achievements) and right main body.
+- **Dynamic Inline Formsets**:
+  - Add and remove unlimited work experience, education, skills, projects, achievements, and certifications using interactive JavaScript "+ Add" and "Remove" controls.
+- **Interactive Visual Selectors**:
+  - Visual template cards with live preview thumbnails.
+  - Color picker with 7 accent color swatches (Navy, Blue, Red, Green, Purple, Orange, Teal).
+- **Dual PDF Export**:
+  - Direct PDF download powered by `xhtml2pdf` with local image resolution.
+  - Browser-native "Print / Save as PDF" button (`@media print` optimized for A4 paper).
+- **Resume Management**:
+  - Resume list dashboard (`/resumes/`) to manage all resumes.
+  - Edit existing resumes (`/edit/<id>/`) without re-typing data.
+  - Delete unwanted resumes (`/delete/<id>/`).
 
 ---
 
 ## 🛠️ Tech Stack
 
-- **Django** – Backend framework
-- **SQLite** – Default database (can be swapped for PostgreSQL/MySQL)
-- **xhtml2pdf** – PDF generation from HTML templates
-- **Bootstrap (optional)** – Used sparingly; custom CSS for templates
-- **Pillow** – Image field support
+- **Backend**: Python 3.8+, Django
+- **Database**: SQLite (default, supports PostgreSQL/MySQL)
+- **PDF Generation**: `xhtml2pdf` & ReportLab + CSS `@media print`
+- **Image Processing**: Pillow
 
 ---
 
-## 🚀 Quick Start
+## 🚀 Getting Started
 
-### Prerequisites
+### 1. Clone the repository
+```bash
+git clone https://github.com/neethusanto/Resume_Builder.git
+cd Resume_Builder
+```
 
-- Python 3.8+
-- pip
-- virtualenv (recommended)
+### 2. Install dependencies
+```bash
+pip install -r requirements.txt
+```
 
-### Installation
+### 3. Run migrations
+```bash
+cd ai_resume_builder
+python manage.py migrate
+```
 
-1. **Clone the repository**
-   ```bash
-   git clone https://github.com/yourusername/resume-builder.git
-   cd resume-builder
+### 4. Run tests
+```bash
+python manage.py test
+```
+
+### 5. Start the development server
+```bash
+python manage.py runserver
+```
+
+Open your browser and navigate to `http://127.0.0.1:8000/`.

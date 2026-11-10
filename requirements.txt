@@ -1,0 +1,5 @@
+Django>=5.0,<7.0
+Pillow>=10.0.0
+xhtml2pdf>=0.2.16
+reportlab>=4.0.0
+

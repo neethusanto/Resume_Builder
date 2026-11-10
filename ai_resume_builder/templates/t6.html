@@ -1,197 +1,410 @@
 {% load resume_filters %}
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>{{ resume.name }} – Resume</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ resume.name }} - Professional Split Resume</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
   <style>
-    * { margin:0; padding:0; box-sizing:border-box; }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
     body {
-      font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
-      background: #f4f6f9;
-      display:flex;
-      justify-content:center;
-      padding:2rem;
+      background: #f1f5f9;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      color: #1e293b;
+      line-height: 1.6;
+      padding: 2rem 1rem 4rem 1rem;
     }
-    .resume {
-      max-width:1000px;
-      width:100%;
-      background:white;
-      box-shadow:0 10px 40px rgba(0,0,0,0.1);
-      display:grid;
-      grid-template-columns: 30% 70%;
+    .action-nav {
+      max-width: 960px;
+      margin: 0 auto 1.5rem auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: white;
+      padding: 0.8rem 1.5rem;
+      border-radius: 12px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+      flex-wrap: wrap;
+      gap: 0.8rem;
     }
-    .sidebar {
-      background: #1e2b3c;
-      color: #e8edf2;
-      padding:2rem 1.5rem;
+    .action-nav-left { display: flex; gap: 0.6rem; align-items: center; }
+    .action-nav-right { display: flex; gap: 0.6rem; align-items: center; flex-wrap: wrap; }
+    .nav-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.55rem 1.1rem;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.88rem;
+      text-decoration: none;
+      cursor: pointer;
+      border: 1px solid #cbd5e1;
+      background: white;
+      color: #334155;
+      transition: all 0.2s;
     }
-    .sidebar .name {
-      font-size:2.2rem;
-      font-weight:700;
-      color:white;
-      margin-bottom:0.2rem;
-      line-height:1.1;
-    }
-    .sidebar .role {
-      font-size:1.1rem;
-      font-weight:400;
-      color:#b0c4de;
-      margin-bottom:1.5rem;
-      letter-spacing:1px;
-    }
-    .sidebar .divider {
-      height:2px;
+    .nav-btn:hover { background: #f8fafc; border-color: #94a3b8; }
+    .nav-btn-primary {
       background: {{ resume.color }};
-      width:50px;
-      margin:1.2rem 0;
+      color: white;
+      border: none;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+    }
+    .nav-btn-primary:hover { opacity: 0.9; }
+
+    /* Split Sheet */
+    .resume-sheet {
+      max-width: 960px;
+      margin: 0 auto;
+      background: #ffffff;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 10px 35px rgba(0,0,0,0.08);
+      display: grid;
+      grid-template-columns: 32% 68%;
+      min-height: 1000px;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      background: #1e293b;
+      color: #e2e8f0;
+      padding: 3rem 2rem;
+    }
+    .sidebar-profile {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+    .profile-photo {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 4px solid {{ resume.color }};
+      margin: 0 auto 1.25rem auto;
+      display: block;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.3);
     }
     .sidebar h3 {
-      font-size:1rem;
-      text-transform:uppercase;
-      letter-spacing:2px;
-      color:{{ resume.color }};
-      margin:1.2rem 0 0.6rem 0;
-      border-bottom:1px solid rgba(255,255,255,0.1);
-      padding-bottom:0.4rem;
+      font-size: 0.88rem;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      color: {{ resume.color }};
+      margin: 1.8rem 0 0.8rem 0;
+      padding-bottom: 0.4rem;
+      border-bottom: 1px solid rgba(255,255,255,0.12);
+      font-weight: 700;
     }
-    .sidebar ul { list-style:none; padding:0; margin:0; }
-    .sidebar ul li { margin:0.4rem 0; font-size:0.9rem; line-height:1.4; }
-    .sidebar .contact-item { margin:0.5rem 0; font-size:0.9rem; }
-    .main {
-      padding:2rem 2.5rem;
-      background:white;
+    .contact-item {
+      margin-bottom: 0.65rem;
+      font-size: 0.85rem;
+      color: #cbd5e1;
+      word-break: break-all;
     }
-    .main .section { margin-bottom:1.8rem; }
-    .main h2 {
-      font-size:1.2rem;
-      text-transform:uppercase;
-      letter-spacing:2px;
-      color:{{ resume.color }};
-      border-bottom:2px solid {{ resume.color }};
-      padding-bottom:0.3rem;
-      margin-bottom:1rem;
-      font-weight:600;
+    .contact-item a { color: #e2e8f0; text-decoration: none; }
+    .contact-item a:hover { color: {{ resume.color }}; }
+    .sidebar-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
     }
-    .main .summary { font-size:0.95rem; line-height:1.6; color:#2d3748; }
-    .entry { margin-bottom:1.2rem; }
-    .entry-header { display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; }
-    .entry-title { font-weight:700; font-size:1.05rem; color:#1a202c; }
-    .entry-subtitle { font-weight:600; color:{{ resume.color }}; font-size:0.95rem; }
-    .entry-date { font-size:0.85rem; color:#718096; font-weight:400; }
-    .entry-desc { margin-top:0.3rem; padding-left:1.5rem; font-size:0.92rem; line-height:1.6; color:#2d3748; }
-    .entry-desc li { margin-bottom:0.2rem; }
-    .edu-item { margin-bottom:0.8rem; }
-    .edu-item .degree { font-weight:700; font-size:1rem; }
-    .edu-item .school { font-weight:500; color:#4a5568; }
-    .edu-item .edu-date { float:right; font-size:0.85rem; color:#718096; }
-    .actions { margin-top:2rem; display:flex; gap:1rem; }
-    .btn {
-      display:inline-block; padding:0.6rem 1.8rem; background:{{ resume.color }};
-      color:white; text-decoration:none; border-radius:30px; font-weight:600; font-size:0.9rem;
+    .sidebar-list li {
+      margin-bottom: 0.5rem;
+      font-size: 0.88rem;
+      color: #cbd5e1;
+      line-height: 1.4;
     }
-    .btn:hover { opacity:0.85; }
-    .btn-outline { background:transparent; border:2px solid {{ resume.color }}; color:{{ resume.color }}; }
-    .btn-outline:hover { background:{{ resume.color }}; color:white; }
-    @media (max-width:700px) { .resume { grid-template-columns:1fr; } }
+    .sidebar-skill {
+      display: inline-block;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.15);
+      padding: 0.3rem 0.65rem;
+      border-radius: 6px;
+      margin: 0.2rem 0.2rem 0.2rem 0;
+      font-size: 0.82rem;
+      color: #ffffff;
+    }
+    .sidebar-signature {
+      margin-top: 2.5rem;
+      padding-top: 1rem;
+      border-top: 1px solid rgba(255,255,255,0.1);
+      text-align: center;
+    }
+    .signature-img {
+      max-width: 130px;
+      max-height: 50px;
+      background: white;
+      padding: 4px 8px;
+      border-radius: 6px;
+    }
+
+    /* Main Area */
+    .main-content {
+      padding: 3rem 2.5rem;
+      background: #ffffff;
+    }
+    .main-header {
+      margin-bottom: 2rem;
+      padding-bottom: 1.5rem;
+      border-bottom: 2px solid #f1f5f9;
+    }
+    .main-header h1 {
+      font-size: 2.5rem;
+      font-weight: 800;
+      color: #0f172a;
+      line-height: 1.1;
+      margin-bottom: 0.3rem;
+    }
+    .main-header .role {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: {{ resume.color }};
+      letter-spacing: 0.5px;
+    }
+
+    .main-section {
+      margin-bottom: 2rem;
+      page-break-inside: avoid;
+    }
+    .main-section-title {
+      font-size: 1.1rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #0f172a;
+      border-bottom: 2px solid {{ resume.color }};
+      padding-bottom: 0.4rem;
+      margin-bottom: 1.25rem;
+    }
+    .summary-text {
+      font-size: 0.95rem;
+      color: #334155;
+      line-height: 1.7;
+    }
+    .entry {
+      margin-bottom: 1.25rem;
+      page-break-inside: avoid;
+    }
+    .entry-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+    }
+    .entry-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #0f172a;
+    }
+    .entry-company {
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: {{ resume.color }};
+    }
+    .entry-date {
+      font-size: 0.82rem;
+      color: #64748b;
+      font-weight: 600;
+    }
+    .entry-bullets {
+      margin-top: 0.4rem;
+      padding-left: 1.2rem;
+      font-size: 0.92rem;
+      color: #475569;
+    }
+    .entry-bullets li { margin-bottom: 0.25rem; }
+
+    @media print {
+      body { background: white; padding: 0; }
+      .action-nav { display: none !important; }
+      .resume-sheet { box-shadow: none; border-radius: 0; max-width: 100%; min-height: auto; margin: 0; }
+      @page { size: A4; margin: 0; }
+    }
+    @media (max-width: 768px) {
+      .resume-sheet { grid-template-columns: 1fr; }
+      .sidebar { padding: 2rem; }
+      .main-content { padding: 2rem; }
+    }
   </style>
 </head>
 <body>
-<div class="resume">
-  <!-- SIDEBAR -->
-  <div class="sidebar">
-    <div class="name">{{ resume.name }}</div>
-    <div class="role">{{ resume.job_role }}</div>
-    <div class="divider"></div>
 
-    <h3>Contact</h3>
-    <div class="contact-item">📞 {{ resume.phone }}</div>
-    <div class="contact-item">✉ {{ resume.email }}</div>
-    {% if resume.linkedin %}<div class="contact-item">🔗 {{ resume.linkedin }}</div>{% endif %}
-    {% if resume.github %}<div class="contact-item">🐙 {{ resume.github }}</div>{% endif %}
-
-    <h3>Skills</h3>
-    <ul>{% for skill in resume.skills.all %}<li>{{ skill.name }}</li>{% empty %}<li>No skills added</li>{% endfor %}</ul>
-
-    {% if resume.achievements.all %}
-      <h3>Achievements</h3>
-      <ul>{% for ach in resume.achievements.all %}<li>{{ ach.text }}</li>{% endfor %}</ul>
-    {% endif %}
-
-    {% if resume.certifications.all %}
-      <h3>Certifications</h3>
-      <ul>{% for cert in resume.certifications.all %}<li>{{ cert.name }}</li>{% endfor %}</ul>
-    {% endif %}
+  <div class="action-nav">
+    <div class="action-nav-left">
+      <a href="{% url 'resume_list' %}" class="nav-btn">← My Resumes</a>
+      <a href="{% url 'edit_resume' resume.id %}" class="nav-btn">✏ Edit Details</a>
+    </div>
+    <div class="action-nav-right">
+      <button onclick="window.print()" class="nav-btn">🖨️ Print / Save PDF</button>
+      <button onclick="downloadPerfectPDF()" class="nav-btn nav-btn-primary" id="download-btn">⬇ Download PDF</button>
+    </div>
   </div>
 
-  <!-- MAIN -->
-  <div class="main">
-    <div class="section">
-      <h2>Profile</h2>
-      <div class="summary">{{ resume.summary }}</div>
-    </div>
-
-    <div class="section">
-      <h2>Work Experience</h2>
-      {% for exp in resume.experiences.all %}
-        <div class="entry">
-          <div class="entry-header">
-            <span class="entry-title">{{ exp.company }}</span>
-            <span class="entry-date">{{ exp.duration }}</span>
-          </div>
-          <div class="entry-subtitle">{{ exp.role }}</div>
-          <ul class="entry-desc">
-            {% for line in exp.description|splitlines %}
-              <li>{{ line }}</li>
-            {% endfor %}
-          </ul>
+  <div class="resume-sheet" id="resume-document">
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+      {% if resume.profile_image %}
+        <div class="sidebar-profile">
+          <img src="{{ resume.profile_image.url }}" alt="{{ resume.name }}" class="profile-photo">
         </div>
-      {% empty %}
-        <p>No experience added.</p>
-      {% endfor %}
-    </div>
+      {% endif %}
 
-    <div class="section">
-      <h2>Education</h2>
-      {% for edu in resume.educations.all %}
-        <div class="edu-item">
-          <div>
-            <span class="degree">{{ edu.degree }}</span>
-            <span class="edu-date">{{ edu.year }}</span>
-          </div>
-          <div class="school">{{ edu.college }}</div>
+      <h3>Contact</h3>
+      <div class="contact-item">✉ {{ resume.email }}</div>
+      <div class="contact-item">📞 {{ resume.phone }}</div>
+      {% if resume.linkedin %}
+        <div class="contact-item"><a href="{{ resume.linkedin }}" target="_blank">🔗 {{ resume.linkedin|clean_url }}</a></div>
+      {% endif %}
+      {% if resume.github %}
+        <div class="contact-item"><a href="{{ resume.github }}" target="_blank">🐙 {{ resume.github|clean_url }}</a></div>
+      {% endif %}
+
+      {% if resume.skills.all %}
+        <h3>Skills</h3>
+        <div>
+          {% for skill in resume.skills.all %}
+            <span class="sidebar-skill">{{ skill.name }}</span>
+          {% endfor %}
         </div>
-      {% empty %}
-        <p>No education added.</p>
-      {% endfor %}
+      {% endif %}
+
+      {% if resume.achievements.all %}
+        <h3>Achievements</h3>
+        <ul class="sidebar-list">
+          {% for ach in resume.achievements.all %}
+            <li>• {{ ach.text }}</li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+
+      {% if resume.certifications.all %}
+        <h3>Certifications</h3>
+        <ul class="sidebar-list">
+          {% for cert in resume.certifications.all %}
+            <li>• {{ cert.name }}</li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+
+      {% if resume.signature %}
+        <div class="sidebar-signature">
+          <img src="{{ resume.signature.url }}" alt="Signature" class="signature-img">
+        </div>
+      {% endif %}
     </div>
 
-    {% if resume.projects.all %}
-      <div class="section">
-        <h2>Projects</h2>
-        {% for proj in resume.projects.all %}
-          <div class="entry">
-            <div class="entry-header">
-              <span class="entry-title">{{ proj.name }}</span>
-              <span class="entry-subtitle">{{ proj.tech }}</span>
+    <!-- MAIN CONTENT -->
+    <div class="main-content">
+      <div class="main-header">
+        <h1>{{ resume.name }}</h1>
+        <div class="role">{{ resume.job_role }}</div>
+      </div>
+
+      {% if resume.summary %}
+        <div class="main-section">
+          <div class="main-section-title">Professional Summary</div>
+          <div class="summary-text">{{ resume.summary }}</div>
+        </div>
+      {% endif %}
+
+      {% if resume.experiences.all %}
+        <div class="main-section">
+          <div class="main-section-title">Work Experience</div>
+          {% for exp in resume.experiences.all %}
+            <div class="entry">
+              <div class="entry-header">
+                <span class="entry-title">{{ exp.role }}</span>
+                <span class="entry-date">{{ exp.duration }}</span>
+              </div>
+              <div class="entry-company">{{ exp.company }}</div>
+              <ul class="entry-bullets">
+                {% for line in exp.description|splitlines %}
+                  <li>{{ line }}</li>
+                {% empty %}
+                  <li>{{ exp.description }}</li>
+                {% endfor %}
+              </ul>
             </div>
-            <ul class="entry-desc">
-              {% for line in proj.description|splitlines %}
-                <li>{{ line }}</li>
-              {% endfor %}
-            </ul>
-          </div>
-        {% endfor %}
-      </div>
-    {% endif %}
+          {% endfor %}
+        </div>
+      {% endif %}
 
-    {% if not is_pdf %}
-      <div class="actions">
-        <a href="{% url 'download' resume.id %}" class="btn">⬇ Download PDF</a>
-        <a href="{% url 'home' %}" class="btn btn-outline">← Edit</a>
-      </div>
-    {% endif %}
+      {% if resume.educations.all %}
+        <div class="main-section">
+          <div class="main-section-title">Education</div>
+          {% for edu in resume.educations.all %}
+            <div class="entry">
+              <div class="entry-header">
+                <span class="entry-title">{{ edu.degree }}</span>
+                <span class="entry-date">{{ edu.year }}</span>
+              </div>
+              <div class="entry-company">{{ edu.college }}</div>
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+
+      {% if resume.projects.all %}
+        <div class="main-section">
+          <div class="main-section-title">Key Projects</div>
+          {% for proj in resume.projects.all %}
+            <div class="entry">
+              <div class="entry-header">
+                <span class="entry-title">{{ proj.name }}</span>
+                {% if proj.tech %}<span class="entry-date">{{ proj.tech }}</span>{% endif %}
+              </div>
+              <ul class="entry-bullets">
+                {% for line in proj.description|splitlines %}
+                  <li>{{ line }}</li>
+                {% empty %}
+                  <li>{{ proj.description }}</li>
+                {% endfor %}
+              </ul>
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    </div>
   </div>
-</div>
+
+  <script>
+    function downloadPerfectPDF() {
+      const element = document.getElementById('resume-document');
+      const btn = document.getElementById('download-btn');
+      const originalText = btn.innerHTML;
+      btn.innerHTML = '⏳ Generating PDF...';
+      btn.disabled = true;
+
+      const safeName = "{{ resume.name }}".replace(/[^a-zA-Z0-9_-]/g, '_') || 'Resume';
+      const opt = {
+        margin: [0, 0, 0, 0],
+        filename: safeName + '_Resume.pdf',
+        image: { type: 'jpeg', quality: 0.98 },
+        html2canvas: { scale: 2, useCORS: true, logging: false },
+        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+      };
+
+      if (typeof html2pdf !== 'undefined') {
+        html2pdf().set(opt).from(element).save().then(() => {
+          btn.innerHTML = originalText;
+          btn.disabled = false;
+        }).catch(err => {
+          console.warn('html2pdf failed, falling back to server PDF', err);
+          window.location.href = "{% url 'download' resume.id %}";
+          btn.innerHTML = originalText;
+          btn.disabled = false;
+        });
+      } else {
+        window.location.href = "{% url 'download' resume.id %}";
+        btn.innerHTML = originalText;
+        btn.disabled = false;
+      }
+    }
+  </script>
 </body>
 </html>
